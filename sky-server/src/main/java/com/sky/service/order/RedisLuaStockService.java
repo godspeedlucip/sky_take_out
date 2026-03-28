@@ -25,6 +25,12 @@ public class RedisLuaStockService implements StockService {
     private RedisTemplate<String, Object> redisTemplate;
 
     @Override
+    public boolean exists(String stockKey) {
+        Boolean exists = redisTemplate.hasKey(stockKey);
+        return Boolean.TRUE.equals(exists);
+    }
+
+    @Override
     public boolean tryDeduct(String stockKey, Integer quantity) {
         DefaultRedisScript<Long> redisScript = new DefaultRedisScript<>();
         redisScript.setScriptText(STOCK_DEDUCT_SCRIPT);

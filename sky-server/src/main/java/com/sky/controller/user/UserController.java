@@ -45,7 +45,7 @@ public class UserController {
                 jwtProperties.getUserSecretKey(),
                 jwtProperties.getUserTtl(),
                 claims);
-
+        System.out.println(token);
         // 封装返回的VO
         UserLoginVO userLoginVO = UserLoginVO.builder()
                 .id(user.getId())

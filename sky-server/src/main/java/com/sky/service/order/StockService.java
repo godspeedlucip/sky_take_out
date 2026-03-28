@@ -7,6 +7,8 @@ import java.util.List;
 
 public interface StockService {
 
+    boolean exists(String stockKey);
+
     boolean tryDeduct(String stockKey, Integer quantity);
 
     void increase(String stockKey, Integer quantity);

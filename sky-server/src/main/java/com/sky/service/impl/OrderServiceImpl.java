@@ -119,6 +119,9 @@ public class OrderServiceImpl implements OrderService {
         try {
             for (ShoppingCart cart : shoppingCarts) {
                 String stockKey = stockService.buildStockKey(cart);
+                if (!stockService.exists(stockKey)) {
+                    continue;
+                }
                 if (!stockService.tryDeduct(stockKey, cart.getNumber())) {
                     stockService.rollback(deducted);
                     throw new OrderBusinessException("insufficient stock: " + cart.getName());
