@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.OrderMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into orders
+        (number, status, user_id, address_book_id, order_time, checkout_time, pay_method, pay_status,
+         amount, remark, phone, address, consignee, estimated_delivery_time, delivery_status,
+         pack_amount, tableware_number, tableware_status)
+        values
+            (#{number}, #{status}, #{userId}, #{addressBookId}, #{orderTime}, #{checkoutTime}, #{payMethod}, #{payStatus},
+             #{amount}, #{remark}, #{phone}, #{address}, #{consignee}, #{estimatedDeliveryTime}, #{deliveryStatus},
+             #{packAmount}, #{tablewareNumber}, #{tablewareStatus})
+    </insert>
+
+    <insert id="insertToTable" parameterType="map" useGeneratedKeys="true" keyProperty="order.id">
+        insert into ${ordersTable}
+        (number, status, user_id, address_book_id, order_time, checkout_time, pay_method, pay_status,
+         amount, remark, phone, address, consignee, estimated_delivery_time, delivery_status,
+         pack_amount, tableware_number, tableware_status)
+        values
+            (#{order.number}, #{order.status}, #{order.userId}, #{order.addressBookId}, #{order.orderTime}, #{order.checkoutTime}, #{order.payMethod}, #{order.payStatus},
+             #{order.amount}, #{order.remark}, #{order.phone}, #{order.address}, #{order.consignee}, #{order.estimatedDeliveryTime}, #{order.deliveryStatus},
+             #{order.packAmount}, #{order.tablewareNumber}, #{order.tablewareStatus})
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.Orders">
+        update orders
+        <set>
+            <if test="cancelReason != null and cancelReason!='' ">
+                cancel_reason=#{cancelReason},
+            </if>
+            <if test="rejectionReason != null and rejectionReason!='' ">
+                rejection_reason=#{rejectionReason},
+            </if>
+            <if test="cancelTime != null">
+                cancel_time=#{cancelTime},
+            </if>
+            <if test="payStatus != null">
+                pay_status=#{payStatus},
+            </if>
+            <if test="payMethod != null">
+                pay_method=#{payMethod},
+            </if>
+            <if test="checkoutTime != null">
+                checkout_time=#{checkoutTime},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="deliveryTime != null">
+                delivery_time = #{deliveryTime}
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateToTable" parameterType="map">
+        update ${ordersTable}
+        <set>
+            <if test="orders.cancelReason != null and orders.cancelReason!='' ">
+                cancel_reason=#{orders.cancelReason},
+            </if>
+            <if test="orders.rejectionReason != null and orders.rejectionReason!='' ">
+                rejection_reason=#{orders.rejectionReason},
+            </if>
+            <if test="orders.cancelTime != null">
+                cancel_time=#{orders.cancelTime},
+            </if>
+            <if test="orders.payStatus != null">
+                pay_status=#{orders.payStatus},
+            </if>
+            <if test="orders.payMethod != null">
+                pay_method=#{orders.payMethod},
+            </if>
+            <if test="orders.checkoutTime != null">
+                checkout_time=#{orders.checkoutTime},
+            </if>
+            <if test="orders.status != null">
+                status = #{orders.status},
+            </if>
+            <if test="orders.deliveryTime != null">
+                delivery_time = #{orders.deliveryTime}
+            </if>
+        </set>
+        where id = #{orders.id}
+    </update>
+
+    <select id="getByNumberFromTable" resultType="com.sky.entity.Orders">
+        select * from ${ordersTable} where number = #{orderNumber}
+    </select>
+
+    <select id="getByIdFromTable" resultType="com.sky.entity.Orders">
+        select * from ${ordersTable} where id = #{id}
+    </select>
+
+    <select id="getByStatusAndOrdertimeFromTable" resultType="com.sky.entity.Orders">
+        select * from ${ordersTable}
+        where status = #{status} and order_time &lt; #{overTime}
+    </select>
+
+    <update id="updatePaySuccessIfPending">
+        update ${ordersTable}
+        set status = #{toStatus},
+            pay_status = #{toPayStatus},
+            checkout_time = #{checkoutTime}
+        where id = #{id}
+          and status = #{fromStatus}
+          and pay_status = #{fromPayStatus}
+    </update>
+
+    <select id="getCountByTime" resultType="java.lang.Double">
+        select count(id) from orders
+        <where>
+            <if test="begin!=null">
+                and order_time &gt;= #{begin}
+            </if>
+            <if test="end!=null">
+                and order_time &lt;= #{end}
+            </if>
+            <if test="status!=null">
+                and status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="countByStatus" resultType="java.lang.Integer">
+        select count(id) from orders where status = #{status}
+    </select>
+
+    <select id="countByStatusAndTime" resultType="java.lang.Integer">
+        select count(id) from orders
+        <where>
+            <if test="begin != null">
+                and order_time &gt;= #{begin}
+            </if>
+            <if test="end != null">
+                and order_time &lt;= #{end}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="pageQuery" resultType="com.sky.entity.Orders">
+        select * from orders
+        <where>
+            <if test="number != null and number != ''">
+                and number like concat('%', #{number}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="beginTime != null">
+                and order_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and order_time &lt;= #{endTime}
+            </if>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+        </where>
+        order by order_time desc
+    </select>
+
+    <select id="getTop10Dish" resultType="com.sky.dto.GoodsSalesDTO">
+        select od.name, sum(od.number) number from orders o join order_detail od on o.id=od.order_id
+        <where>
+            <if test="begin!=null">
+                and o.order_time &gt;= #{begin}
+            </if>
+            <if test="end!=null">
+                and o.order_time &lt;= #{end}
+            </if>
+            <if test="status!=null">
+                and o.status = #{status}
+            </if>
+        </where>
+        group by od.name
+        order by number desc
+        limit 0,10
+    </select>
+</mapper>
