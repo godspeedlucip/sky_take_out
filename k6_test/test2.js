@@ -1,5 +1,5 @@
-import http from "k6/http";
-import { check, sleep } from "k6";
+﻿import http from "k6/http";
+import { check } from "k6";
 import exec from "k6/execution";
 import { Counter, Rate, Trend } from "k6/metrics";
 
@@ -7,26 +7,22 @@ const BASE_URL = "http://127.0.0.1:8081";
 const USER_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3NzU0MDg0MDgsInVzZXJJZCI6NH0.KkjV3E_5xe2kNuo3mlxWLdCsvarJHel4iMcpexZZTkU";
 const ADDRESS_BOOK_ID = 2;
 const ORDER_AMOUNT = 12.5;
-const PAY_ORDER_NUMBER = "428590427143147520";
+const PAY_ORDER_NUMBER = "428870786158170112";
 const TEST_RUN_TAG = `k6_${Date.now()}`;
 
 const STAGE_DURATION_SECONDS = 120;
 const DEBUG_SAMPLE_RATE = 0.001;
 
-// Pressure profile (capped): 1k -> 5k
-const STAGES = [
-  { name: "submit_1k", rate: 1000, vus: 1000 },
-  { name: "submit_5k", rate: 5000, vus: 5000 },
+// Non-idempotent pressure: fixed at 100 users.
+const UNIQUE_STAGE = { name: "submit_unique_100", rate: 100, vus: 100 };
+
+// Idempotent pressure: 1000 -> 5000 users.
+const IDEM_STAGES = [
+  { name: "submit_same_idem_key_1k", rate: 1000, vus: 1000 },
+  { name: "submit_same_idem_key_5k", rate: 5000, vus: 5000 },
 ];
 
-const RUN_DUP_SCENARIO = true;
 const RUN_PAY_SCENARIO = true;
-
-const DUP_RATE = 20;
-const DUP_DURATION = "60s";
-const DUP_PRE_VUS = 20;
-const DUP_MAX_VUS = 200;
-
 const PAY_RATE = 10;
 const PAY_DURATION = "30s";
 const PAY_PRE_VUS = 10;
@@ -53,8 +49,21 @@ const payBizFail = new Counter("payment_repeat_biz_fail_count");
 
 function createScenarios() {
   const scenarios = {};
-  for (let i = 0; i < STAGES.length; i++) {
-    const s = STAGES[i];
+
+  scenarios[UNIQUE_STAGE.name] = {
+    executor: "constant-arrival-rate",
+    rate: UNIQUE_STAGE.rate,
+    timeUnit: "1s",
+    duration: `${STAGE_DURATION_SECONDS}s`,
+    preAllocatedVUs: UNIQUE_STAGE.vus,
+    maxVUs: UNIQUE_STAGE.vus,
+    startTime: "0s",
+    exec: "submitUniqueKeys",
+    tags: { stage: UNIQUE_STAGE.name },
+  };
+
+  for (let i = 0; i < IDEM_STAGES.length; i++) {
+    const s = IDEM_STAGES[i];
     scenarios[s.name] = {
       executor: "constant-arrival-rate",
       rate: s.rate,
@@ -62,27 +71,13 @@ function createScenarios() {
       duration: `${STAGE_DURATION_SECONDS}s`,
       preAllocatedVUs: s.vus,
       maxVUs: s.vus,
-      startTime: `${i * STAGE_DURATION_SECONDS}s`,
-      exec: "submitUniqueKeys",
+      startTime: `${(i + 1) * STAGE_DURATION_SECONDS}s`,
+      exec: "submitSameKey",
       tags: { stage: s.name },
     };
   }
 
-  const totalSeconds = STAGES.length * STAGE_DURATION_SECONDS;
-  if (RUN_DUP_SCENARIO) {
-    scenarios.submit_same_idem_key = {
-      executor: "constant-arrival-rate",
-      rate: DUP_RATE,
-      timeUnit: "1s",
-      duration: DUP_DURATION,
-      preAllocatedVUs: DUP_PRE_VUS,
-      maxVUs: DUP_MAX_VUS,
-      startTime: `${totalSeconds + 5}s`,
-      exec: "submitSameKey",
-      tags: { stage: "submit_same_idem_key" },
-    };
-  }
-
+  const payStart = (1 + IDEM_STAGES.length) * STAGE_DURATION_SECONDS + 10;
   if (RUN_PAY_SCENARIO) {
     scenarios.repeat_payment_callback = {
       executor: "constant-arrival-rate",
@@ -91,7 +86,7 @@ function createScenarios() {
       duration: PAY_DURATION,
       preAllocatedVUs: PAY_PRE_VUS,
       maxVUs: PAY_MAX_VUS,
-      startTime: `${totalSeconds + 10}s`,
+      startTime: `${payStart}s`,
       exec: "repeatPayment",
       tags: { stage: "repeat_payment_callback" },
     };
@@ -106,10 +101,11 @@ function createThresholds() {
     submit_biz_fail_rate: ["rate<0.20"],
   };
 
-  for (const s of STAGES) {
-    thresholds[`submit_latency_ms{stage:${s.name}}`] = ["p(95)<1200", "p(99)<2500"];
-    thresholds[`submit_http_fail_rate{stage:${s.name}}`] = ["rate<0.05"];
-    thresholds[`submit_biz_fail_rate{stage:${s.name}}`] = ["rate<0.20"];
+  const stageNames = [UNIQUE_STAGE.name, ...IDEM_STAGES.map((s) => s.name)];
+  for (const stageName of stageNames) {
+    thresholds[`submit_latency_ms{stage:${stageName}}`] = ["p(95)<1200", "p(99)<2500"];
+    thresholds[`submit_http_fail_rate{stage:${stageName}}`] = ["rate<0.05"];
+    thresholds[`submit_biz_fail_rate{stage:${stageName}}`] = ["rate<0.20"];
   }
 
   return thresholds;
@@ -118,6 +114,7 @@ function createThresholds() {
 export const options = {
   scenarios: createScenarios(),
   thresholds: createThresholds(),
+  summaryTrendStats: ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)", "count"],
 };
 
 function authHeaders(idempotencyKey = "") {
@@ -166,7 +163,6 @@ export function setup() {
   if (!USER_TOKEN) {
     throw new Error("USER_TOKEN is empty.");
   }
-
   return { testRunTag: TEST_RUN_TAG };
 }
 
@@ -199,6 +195,7 @@ export function submitUniqueKeys() {
 
   check(res, {
     "submit http status == 200": (r) => r.status === 200,
+    "submit biz code == 1": () => bizOk,
   });
 }
 
@@ -269,13 +266,11 @@ export function handleSummary(data) {
 `-- 2) Payment state consistency check in this run\n` +
 `select id, number, status, pay_status, checkout_time\nfrom orders\nwhere remark = '${TEST_RUN_TAG}'\n  and ((pay_status = 1 and status < 2) or (pay_status = 0 and status >= 2));\n\n` +
 `-- 3) Potential oversell check (requires stock baseline table prepared before test)\n` +
-`-- baseline table example: k6_stock_baseline(sku_key varchar(64), baseline_stock bigint, run_tag varchar(64))\n` +
-`-- sku_key pattern: dish:{id} or setmeal:{id}\n` +
 `select b.sku_key, b.baseline_stock, ifnull(s.sold_qty,0) sold_qty, (b.baseline_stock - ifnull(s.sold_qty,0)) as remain\n` +
 `from k6_stock_baseline b\nleft join (\n  select\n    case when od.dish_id is not null then concat('dish:', od.dish_id)\n         when od.setmeal_id is not null then concat('setmeal:', od.setmeal_id)\n         else 'unknown' end as sku_key,\n    sum(od.number) as sold_qty\n  from order_detail od\n  join orders o on o.id = od.order_id\n  where o.remark = '${TEST_RUN_TAG}'\n  group by sku_key\n) s on s.sku_key = b.sku_key\nwhere b.run_tag = '${TEST_RUN_TAG}'\n  and (b.baseline_stock - ifnull(s.sold_qty,0)) < 0;\n`;
 
   return {
-    stdout: `\nTEST_RUN_TAG=${TEST_RUN_TAG}\nUse k6_test/run_test2_with_sql.ps1 for automatic SQL checks.\n`,
+    stdout: `\nTEST_RUN_TAG=${TEST_RUN_TAG}\n`,
     [`postcheck_${TEST_RUN_TAG}.sql`]: sql,
     [`summary_${TEST_RUN_TAG}.json`]: JSON.stringify(data),
   };

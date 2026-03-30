@@ -1,0 +1,485 @@
+{
+  "testRunTag": "k6_backend_redis_1774764124035",
+  "generatedAt": "2026-03-29T06:02:04.035Z",
+  "testType": "backend-cache-protection-stress",
+  "script": "redis_cache_patterns.js",
+  "config": {
+    "baseUrl": "http://127.0.0.1:8081",
+    "thinkTimeMs": 5,
+    "likelyMissLatencyMs": 25,
+    "dishListPath": "/user/dish/list",
+    "setmealListPath": "/user/setmeal/list",
+    "existingCategoryIds": [
+      1,
+      2,
+      3
+    ],
+    "penetrationIdStart": 900000,
+    "penetrationIdSpan": 500000,
+    "hotCategoryId": 1,
+    "warmupExisting": true,
+    "warmupSetmeal": false,
+    "avalanche": {
+      "rate": 1200,
+      "duration": "45s"
+    },
+    "penetration": {
+      "rate": 1200,
+      "duration": "45s"
+    },
+    "breakdown": {
+      "rate": 1800,
+      "duration": "45s"
+    }
+  },
+  "k6Summary": {
+    "root_group": {
+      "name": "",
+      "path": "",
+      "id": "d41d8cd98f00b204e9800998ecf8427e",
+      "groups": [],
+      "checks": [
+          {
+            "name": "http status is 200",
+            "path": "::http status is 200",
+            "id": "ea2fe6ab7eecb8c5b564c043a0723b30",
+            "passes": 188925,
+            "fails": 0
+          },
+          {
+            "name": "biz code is 1",
+            "path": "::biz code is 1",
+            "id": "dfd24dbf467d9f081c4db715d39e861c",
+            "passes": 188925,
+            "fails": 0
+          }
+        ]
+    },
+    "options": {
+      "summaryTrendStats": [
+        "avg",
+        "min",
+        "med",
+        "max",
+        "p(90)",
+        "p(95)"
+      ],
+      "summaryTimeUnit": "",
+      "noColor": false
+    },
+    "state": {
+      "isStdOutTTY": true,
+      "isStdErrTTY": true,
+      "testRunDurationMs": 55014.0835
+    },
+    "metrics": {
+      "redis_avalanche_biz_fail_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 53986
+        }
+      },
+      "redis_penetration_req_count": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 53971,
+          "rate": 981.0397004977825
+        }
+      },
+      "redis_breakdown_biz_fail_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "fails": 80968,
+          "rate": 0,
+          "passes": 0
+        }
+      },
+      "http_req_connecting": {
+        "contains": "time",
+        "values": {
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0.00036935869749322493,
+          "min": 0,
+          "med": 0,
+          "max": 12.3368
+        },
+        "type": "trend"
+      },
+      "dropped_iterations": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 79,
+          "rate": 1.435995930023991
+        }
+      },
+      "iterations": {
+        "contains": "default",
+        "values": {
+          "count": 188925,
+          "rate": 3434.1206465795253
+        },
+        "type": "counter"
+      },
+      "redis_penetration_likely_miss_rate": {
+        "values": {
+          "fails": 52777,
+          "rate": 0.022122991977172927,
+          "passes": 1194
+        },
+        "type": "rate",
+        "contains": "default"
+      },
+      "data_sent": {
+        "type": "counter",
+        "contains": "data",
+        "values": {
+          "count": 47782129,
+          "rate": 868543.5793909028
+        }
+      },
+      "redis_penetration_latency_ms{scene:penetration}": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "avg": 2.401050968112494,
+          "min": 0,
+          "med": 0.9998,
+          "max": 133.2954,
+          "p(90)": 1.5531,
+          "p(95)": 7.9978
+        },
+        "thresholds": {
+          "p(95)<1500": {
+            "ok": true
+          }
+        }
+      },
+      "redis_avalanche_likely_miss_rate": {
+        "contains": "default",
+        "values": {
+          "passes": 920,
+          "fails": 53066,
+          "rate": 0.017041455192086837
+        },
+        "type": "rate"
+      },
+      "http_req_duration{expected_response:true}": {
+        "contains": "time",
+        "values": {
+          "max": 291.77,
+          "p(90)": 1.4462700000000506,
+          "p(95)": 7.0012,
+          "avg": 2.292273406271129,
+          "min": 0,
+          "med": 0.9997
+        },
+        "type": "trend"
+      },
+      "redis_avalanche_http_fail_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "passes": 0,
+          "fails": 53986,
+          "rate": 0
+        }
+      },
+      "http_req_blocked": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "p(95)": 0,
+          "avg": 0.0011140916116192414,
+          "min": 0,
+          "med": 0,
+          "max": 12.3368,
+          "p(90)": 0
+        }
+      },
+      "http_req_receiving": {
+        "values": {
+          "max": 75.6367,
+          "p(90)": 0,
+          "p(95)": 0.508,
+          "avg": 0.04742362169715457,
+          "min": 0,
+          "med": 0
+        },
+        "type": "trend",
+        "contains": "time"
+      },
+      "redis_breakdown_latency_ms{scene:breakdown}": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "p(90)": 1.701710000000002,
+          "p(95)": 8.097624999999974,
+          "avg": 2.4535546042881156,
+          "min": 0,
+          "med": 1,
+          "max": 290.2818
+        },
+        "thresholds": {
+          "p(95)<1500": {
+            "ok": true
+          }
+        }
+      },
+      "http_req_failed": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 188928
+        }
+      },
+      "http_req_waiting": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "med": 0.9994,
+          "max": 291.77,
+          "p(90)": 1.2133,
+          "p(95)": 6.9986,
+          "avg": 2.2303315204733547,
+          "min": 0
+        }
+      },
+      "redis_breakdown_likely_miss_rate": {
+        "contains": "default",
+        "values": {
+          "rate": 0.021872838652307085,
+          "passes": 1771,
+          "fails": 79197
+        },
+        "type": "rate"
+      },
+      "redis_avalanche_latency_ms": {
+        "contains": "default",
+        "values": {
+          "avg": 1.9416533971770447,
+          "min": 0,
+          "med": 0.5611,
+          "max": 291.77,
+          "p(90)": 1.1405500000000002,
+          "p(95)": 5.0003
+        },
+        "type": "trend"
+      },
+      "http_reqs": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 188928,
+          "rate": 3434.175178070539
+        }
+      },
+      "http_req_tls_handshaking": {
+        "contains": "time",
+        "values": {
+          "p(95)": 0,
+          "avg": 0,
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0
+        },
+        "type": "trend"
+      },
+      "redis_penetration_http_fail_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 53971
+        }
+      },
+      "data_received": {
+        "contains": "data",
+        "values": {
+          "count": 29499311,
+          "rate": 536213.8042343284
+        },
+        "type": "counter"
+      },
+      "redis_breakdown_latency_ms": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "max": 290.2818,
+          "p(90)": 1.701710000000002,
+          "p(95)": 8.097624999999974,
+          "avg": 2.4535546042881156,
+          "min": 0,
+          "med": 1
+        }
+      },
+      "http_req_duration": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "p(95)": 7.0012,
+          "avg": 2.292273406271129,
+          "min": 0,
+          "med": 0.9997,
+          "max": 291.77,
+          "p(90)": 1.4462700000000506
+        }
+      },
+      "vus_max": {
+        "type": "gauge",
+        "contains": "default",
+        "values": {
+          "value": 1013,
+          "min": 1000,
+          "max": 1013
+        }
+      },
+      "redis_breakdown_http_fail_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "passes": 0,
+          "fails": 80968,
+          "rate": 0
+        }
+      },
+      "vus": {
+        "type": "gauge",
+        "contains": "default",
+        "values": {
+          "value": 11,
+          "min": 6,
+          "max": 628
+        }
+      },
+      "redis_avalanche_req_count": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 53986,
+          "rate": 981.3123579528504
+        }
+      },
+      "http_req_sending": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "avg": 0.014518264100609773,
+          "min": 0,
+          "med": 0,
+          "max": 124.9375,
+          "p(90)": 0,
+          "p(95)": 0
+        }
+      },
+      "iteration_duration": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "avg": 8.921727736403232,
+          "min": 5,
+          "med": 6.2419,
+          "max": 330.1802,
+          "p(90)": 7.3017,
+          "p(95)": 17.4404
+        }
+      },
+      "redis_penetration_latency_ms": {
+        "values": {
+          "p(95)": 7.9978,
+          "avg": 2.401050968112494,
+          "min": 0,
+          "med": 0.9998,
+          "max": 133.2954,
+          "p(90)": 1.5531
+        },
+        "type": "trend",
+        "contains": "default"
+      },
+      "redis_penetration_biz_fail_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 53971
+        }
+      },
+      "redis_avalanche_latency_ms{scene:avalanche}": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "med": 0.5611,
+          "max": 291.77,
+          "p(90)": 1.1405500000000002,
+          "p(95)": 5.0003,
+          "avg": 1.9416533971770447,
+          "min": 0
+        },
+        "thresholds": {
+          "p(95)<1500": {
+            "ok": true
+          }
+        }
+      },
+      "redis_breakdown_req_count": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 80968,
+          "rate": 1471.7685881288926
+        }
+      },
+      "redis_breakdown_hotspot_req_count": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "rate": 1471.7685881288926,
+          "count": 80968
+        }
+      },
+      "redis_breakdown_http_fail_rate{scene:breakdown}": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 80968
+        },
+        "thresholds": {
+          "rate<0.1": {
+            "ok": true
+          }
+        }
+      },
+      "checks": {
+        "contains": "default",
+        "values": {
+          "rate": 1,
+          "passes": 377850,
+          "fails": 0
+        },
+        "type": "rate"
+      }
+    },
+    "setup_data": {
+      "startedAt": "2026-03-29T06:01:08.978Z",
+      "testRunTag": "k6_backend_redis_1774764068971"
+    }
+  },
+  "notes": [
+    "This script only calls backend HTTP endpoints (simulated user access).",
+    "Likely miss rate is heuristic based on latency threshold, not direct Redis GET miss.",
+    "Current project DishController has no TTL/lock in active code path; breakdown/avalanche effects depend on backend implementation."
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "testRunTag": "k6_redis_1774763030168",
+  "generatedAt": "2026-03-29T05:43:50.168Z",
+  "testType": "redis-cache-stress",
+  "script": "redis_cache_patterns.js",
+  "config": {
+    "redisUrl": "redis://***@127.0.0.1:6379",
+    "thinkTimeMs": 5,
+    "dbFallbackMs": 30,
+    "avalanche": {
+      "keyPrefix": "k6:avalanche:",
+      "keyCount": 2000,
+      "sameTTL": 20,
+      "rebuildTTL": 120,
+      "rate": 1500,
+      "duration": "45s"
+    },
+    "penetration": {
+      "keyPrefix": "k6:penetration:none:",
+      "nullCache": false,
+      "nullTTL": 30,
+      "rate": 2000,
+      "duration": "45s"
+    },
+    "breakdown": {
+      "hotKey": "k6:hot:key",
+      "hotKeyTTL": 8,
+      "hotKeyRebuildTTL": 120,
+      "enableMutex": true,
+      "lockTTL": 3,
+      "lockRetryMs": 10,
+      "rate": 2500,
+      "duration": "45s"
+    },
+    "flushBeforeTest": false
+  },
+  "k6Summary": {
+    "setup_data": {
+      "startedAt": "2026-03-29T05:42:55.159Z"
+    },
+    "root_group": {
+      "checks": [],
+      "name": "",
+      "path": "",
+      "id": "d41d8cd98f00b204e9800998ecf8427e",
+      "groups": []
+    },
+    "options": {
+      "summaryTrendStats": [
+        "avg",
+        "min",
+        "med",
+        "max",
+        "p(90)",
+        "p(95)"
+      ],
+      "summaryTimeUnit": "",
+      "noColor": false
+    },
+    "state": {
+      "isStdOutTTY": true,
+      "isStdErrTTY": true,
+      "testRunDurationMs": 55211.0987
+    },
+    "metrics": {
+      "redis_avalanche_latency_ms{scene:avalanche}": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0.022557399027987264,
+          "min": 0,
+          "med": 0,
+          "max": 14
+        },
+        "thresholds": {
+          "p(95)<15": {
+            "ok": true
+          }
+        }
+      },
+      "vus": {
+        "type": "gauge",
+        "contains": "default",
+        "values": {
+          "max": 118,
+          "value": 1,
+          "min": 0
+        }
+      },
+      "redis_penetration_latency_ms": {
+        "contains": "default",
+        "values": {
+          "p(95)": 0,
+          "avg": 0,
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0
+        },
+        "type": "trend"
+      },
+      "redis_breakdown_latency_ms{scene:breakdown}": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0
+        },
+        "thresholds": {
+          "p(95)<20": {
+            "ok": true
+          }
+        }
+      },
+      "redis_breakdown_latency_ms": {
+        "contains": "default",
+        "values": {
+          "avg": 0,
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0
+        },
+        "type": "trend"
+      },
+      "iteration_duration": {
+        "contains": "time",
+        "values": {
+          "max": 29.4536,
+          "p(90)": 5.0009,
+          "p(95)": 5.3275,
+          "avg": 0.6304888989707662,
+          "min": 0,
+          "med": 0
+        },
+        "type": "trend"
+      },
+      "redis_avalanche_miss_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 29835
+        }
+      },
+      "data_received": {
+        "type": "counter",
+        "contains": "data",
+        "values": {
+          "count": 1847101,
+          "rate": 33455.248011574164
+        }
+      },
+      "redis_avalanche_latency_ms": {
+        "contains": "default",
+        "values": {
+          "p(95)": 0,
+          "avg": 0.022557399027987264,
+          "min": 0,
+          "med": 0,
+          "max": 14,
+          "p(90)": 0
+        },
+        "type": "trend"
+      },
+      "data_sent": {
+        "values": {
+          "count": 12225593,
+          "rate": 221433.61186181213
+        },
+        "type": "counter",
+        "contains": "data"
+      },
+      "vus_max": {
+        "type": "gauge",
+        "contains": "default",
+        "values": {
+          "value": 1000,
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "redis_breakdown_miss_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 0
+        }
+      },
+      "iterations": {
+        "contains": "default",
+        "values": {
+          "count": 270011,
+          "rate": 4890.520318517045
+        },
+        "type": "counter"
+      },
+      "redis_breakdown_miss_rate{scene:breakdown}": {
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 0
+        },
+        "thresholds": {
+          "rate<0.6": {
+            "ok": true
+          }
+        },
+        "type": "rate"
+      },
+      "redis_penetration_latency_ms{scene:penetration}": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0
+        },
+        "thresholds": {
+          "p(95)<15": {
+            "ok": true
+          }
+        }
+      }
+    }
+  }
+}

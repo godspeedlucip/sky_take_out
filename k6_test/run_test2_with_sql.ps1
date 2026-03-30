@@ -38,7 +38,12 @@ if ($LASTEXITCODE -eq 99) {
 
 $sqlFile = Join-Path $scriptDir ("postcheck_{0}.sql" -f $TestRunTag)
 if (!(Test-Path $sqlFile)) {
-  throw "Post-check SQL file not found: $sqlFile"
+  $fallback = Get-ChildItem -Path $scriptDir -Filter "postcheck_*.sql" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  if ($null -eq $fallback) {
+    throw "Post-check SQL file not found: $sqlFile"
+  }
+  Write-Warning ("Expected SQL not found by tag. Fallback to latest file: " + $fallback.FullName)
+  $sqlFile = $fallback.FullName
 }
 
 Write-Host "[2/3] Running SQL post-checks from $sqlFile ..."

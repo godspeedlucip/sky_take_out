@@ -1,0 +1,259 @@
+{
+  "testRunTag": "k6_backend_redis_1774765694202",
+  "generatedAt": "2026-03-29T06:28:14.203Z",
+  "testType": "backend-cache-protection-stress",
+  "script": "redis_cache_patterns.js",
+  "config": {
+    "baseUrl": "http://127.0.0.1:8081",
+    "thinkTimeMs": 5,
+    "likelyMissLatencyMs": 25,
+    "coldPhaseSeconds": 15,
+    "dishListPath": "/user/dish/list",
+    "setmealListPath": "/user/setmeal/list",
+    "existingCategoryIds": [
+      1,
+      2,
+      3
+    ],
+    "penetrationIdStart": 900000,
+    "penetrationIdSpan": 500000,
+    "hotCategoryId": 1,
+    "warmupExisting": false,
+    "warmupSetmeal": false,
+    "avalanche": {
+      "rate": 1200,
+      "duration": "45s"
+    },
+    "penetration": {
+      "rate": 1200,
+      "duration": "45s"
+    },
+    "breakdown": {
+      "rate": 1800,
+      "duration": "45s"
+    }
+  },
+  "k6Summary": {
+    "metrics": {
+      "redis_breakdown_req_count{scene:breakdown}": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 0,
+          "rate": 0
+        },
+        "thresholds": {
+          "count>1000": {
+            "ok": false
+          }
+        }
+      },
+      "redis_avalanche_latency_ms{scene:avalanche}": {
+        "thresholds": {
+          "p(95)<1500": {
+            "ok": true
+          }
+        },
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0,
+          "min": 0,
+          "med": 0
+        }
+      },
+      "redis_breakdown_http_fail_rate{scene:breakdown}": {
+        "thresholds": {
+          "rate<0.1": {
+            "ok": true
+          }
+        },
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 0
+        }
+      },
+      "redis_breakdown_latency_ms": {
+        "values": {
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0
+        },
+        "type": "trend",
+        "contains": "default"
+      },
+      "redis_penetration_latency_ms": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "avg": 0,
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0
+        }
+      },
+      "data_sent": {
+        "values": {
+          "count": 0,
+          "rate": 0
+        },
+        "type": "counter",
+        "contains": "data"
+      },
+      "redis_penetration_latency_ms{scene:penetration}": {
+        "values": {
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0
+        },
+        "thresholds": {
+          "p(95)<1500": {
+            "ok": true
+          }
+        },
+        "type": "trend",
+        "contains": "default"
+      },
+      "redis_breakdown_latency_ms{scene:breakdown}": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "avg": 0,
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0
+        },
+        "thresholds": {
+          "p(95)<1500": {
+            "ok": true
+          }
+        }
+      },
+      "redis_breakdown_req_count": {
+        "values": {
+          "rate": 0,
+          "count": 0
+        },
+        "type": "counter",
+        "contains": "default"
+      },
+      "redis_avalanche_req_count{scene:avalanche}": {
+        "thresholds": {
+          "count>1000": {
+            "ok": false
+          }
+        },
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 0,
+          "rate": 0
+        }
+      },
+      "data_received": {
+        "type": "counter",
+        "contains": "data",
+        "values": {
+          "count": 0,
+          "rate": 0
+        }
+      },
+      "redis_breakdown_http_fail_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 0
+        }
+      },
+      "redis_penetration_req_count{scene:penetration}": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 0,
+          "rate": 0
+        },
+        "thresholds": {
+          "count>1000": {
+            "ok": false
+          }
+        }
+      },
+      "redis_avalanche_latency_ms": {
+        "type": "trend",
+        "contains": "default",
+        "values": {
+          "avg": 0,
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0
+        }
+      },
+      "redis_penetration_req_count": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 0,
+          "rate": 0
+        }
+      },
+      "redis_avalanche_req_count": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 0,
+          "rate": 0
+        }
+      }
+    },
+    "root_group": {
+      "name": "",
+      "path": "",
+      "id": "d41d8cd98f00b204e9800998ecf8427e",
+      "groups": [],
+      "checks": []
+    },
+    "options": {
+      "summaryTimeUnit": "",
+      "noColor": false,
+      "summaryTrendStats": [
+        "avg",
+        "min",
+        "med",
+        "max",
+        "p(90)",
+        "p(95)"
+      ]
+    },
+    "state": {
+      "isStdOutTTY": true,
+      "isStdErrTTY": true,
+      "testRunDurationMs": 0
+    }
+  },
+  "notes": [
+    "This script only calls backend HTTP endpoints (simulated user access).",
+    "Likely miss rate is heuristic based on latency threshold, not direct Redis GET miss.",
+    "Compare metrics by phase tag (cold/hot) to validate whether cache warming/protection is visible.",
+    "Current project DishController active path has no TTL/lock; observed protection depends on backend implementation."
+  ]
+}
